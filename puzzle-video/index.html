@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Puzzle</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="cabecera">
+      <h1 id="titulo"></h1>
+      <p id="subtitulo"></p>
+      <div class="progreso" aria-live="polite">
+        <div class="barra"><div id="barra-relleno"></div></div>
+        <span id="progreso-texto"></span>
+      </div>
+    </header>
+
+    <!-- Tablero: siempre visible; las piezas se van desbloqueando -->
+    <section class="tablero-wrap">
+      <div id="tablero" class="tablero" aria-label="Puzzle 3 por 3"></div>
+      <p id="ayuda-tablero" class="ayuda"></p>
+    </section>
+
+    <!-- Fase 1: preguntas -->
+    <section id="fase-preguntas" class="tarjeta">
+      <p id="num-pregunta" class="num-pregunta"></p>
+      <h2 id="enunciado"></h2>
+      <div id="media-pregunta" class="media"></div>
+      <div id="respuestas" class="respuestas"></div>
+      <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Fase 3: vídeo -->
+    <section id="fase-video" class="tarjeta" hidden>
+      <h2 id="video-titulo"></h2>
+      <video id="video" controls playsinline preload="metadata"></video>
+      <p id="video-error" class="feedback error" hidden>
+        No se encuentra el vídeo. Revisa la ruta <code>video.src</code> en <code>config.js</code>.
+      </p>
+    </section>
+
+    <footer class="pie">
+      <button id="btn-reiniciar" class="btn-secundario" type="button">Reiniciar</button>
+    </footer>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
