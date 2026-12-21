@@ -192,39 +192,43 @@ body {
 code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
 
 
-/* Controles auxiliares de prueba */
+/* ---------- Transición de finalización ---------- */
+.tablero.celebrando .celda.pieza-central-final {
+  z-index: 2; transform-origin: center;
+  animation: revelarCentro 1.05s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes revelarCentro {
+  0% { opacity: 0; transform: scale(.35) rotate(-18deg); filter: brightness(2.2); }
+  55% { opacity: 1; transform: scale(1.16) rotate(4deg); filter: brightness(1.45); box-shadow: 0 0 34px 12px rgba(124,140,255,.55); }
+  100% { opacity: 1; transform: scale(1); filter: brightness(1); box-shadow: 0 0 0 rgba(124,140,255,0); }
+}
+.tablero.desvaneciendo { pointer-events: none; animation: desaparecerTablero .95s ease-in forwards; }
+.tablero.desvaneciendo .celda { animation: desaparecerPieza .8s ease-in forwards; }
+.tablero.desvaneciendo .celda:nth-child(2n) { animation-delay: .08s; }
+.tablero.desvaneciendo .celda:nth-child(3n) { animation-delay: .16s; }
+@keyframes desaparecerPieza { to { opacity: 0; transform: scale(.72) rotate(7deg); filter: blur(5px); } }
+@keyframes desaparecerTablero { to { opacity: 0; transform: scale(.94); filter: blur(3px); } }
+.fase-video {
+  width: min(100%, 560px); display: grid; gap: 12px; justify-items: stretch;
+  background: var(--panel); border-radius: 14px; padding: 16px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+.fase-video[hidden] { display: none; }
+.fase-video h2 { margin: 0; font-size: clamp(1.15rem, 3.5vw, 1.4rem); }
+.fase-video video {
+  display: block; width: 100%; max-height: 70vh; aspect-ratio: 16 / 9;
+  object-fit: contain; background: #000; border-radius: 10px;
+}
+.fase-video.video-entrando { animation: entrarVideo .85s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes entrarVideo {
+  from { opacity: 0; transform: translateY(18px) scale(.94); filter: blur(5px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
 .btn-prueba {
-  display: block;
-  margin: 12px auto 0;
-  padding: 9px 14px;
-  border: 1px solid var(--borde, #777);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--texto);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
+  display: block; margin: 12px auto 0; padding: 9px 14px;
+  border: 1px solid var(--panel-2); border-radius: 8px; background: transparent;
+  color: var(--texto); font: inherit; font-size: .9rem; cursor: pointer;
 }
-.btn-prueba:hover {
-  border-color: var(--suave);
-  background: rgba(127, 127, 127, 0.08);
-}
-
-/* Zona clicable invisible situada justo debajo de «Reiniciar». */
-.btn-oculto {
-  display: block;
-  width: 100%;
-  height: 24px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: transparent;
-  opacity: 0;
-  cursor: pointer;
-}
-.btn-oculto:focus-visible {
-  outline: 2px dashed currentColor;
-  outline-offset: -2px;
-  opacity: 1;
-}
+.btn-prueba:hover { border-color: var(--suave); background: rgba(127,127,127,.08); }
+.btn-oculto { display: block; width: 100%; height: 24px; margin: 0; padding: 0; border: 0; background: transparent; opacity: 0; cursor: pointer; }
+.btn-oculto:focus-visible { outline: 2px dashed currentColor; opacity: 1; }

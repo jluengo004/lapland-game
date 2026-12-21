@@ -21,6 +21,13 @@
     <section class="tablero-wrap">
       <div id="tablero" class="tablero" aria-label="Puzzle 3 por 3"></div>
       <p id="ayuda-tablero" class="ayuda"></p>
+      <section id="fase-video" class="fase-video" hidden>
+        <h2 id="video-titulo"></h2>
+        <video id="video" controls playsinline preload="metadata"></video>
+        <p id="video-error" class="feedback error" hidden>
+          No se encuentra el vídeo. Revisa la ruta <code>video.src</code> en <code>config.js</code>.
+        </p>
+      </section>
     </section>
 
     <!-- Fase 1: preguntas -->
@@ -32,19 +39,10 @@
       <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
     </section>
 
-    <!-- Fase 3: vídeo -->
-    <section id="fase-video" class="tarjeta" hidden>
-      <h2 id="video-titulo"></h2>
-      <video id="video" controls playsinline preload="metadata"></video>
-      <p id="video-error" class="feedback error" hidden>
-        No se encuentra el vídeo. Revisa la ruta <code>video.src</code> en <code>config.js</code>.
-      </p>
-    </section>
-
     <footer class="pie">
       <button id="btn-reiniciar" class="btn-secundario" type="button">Reiniciar</button>
-      <button id="btn-resolver-oculto" class="btn-oculto" type="button" aria-label="Resolver puzzle"></button>
       <button id="btn-responder-todo" class="btn-prueba" type="button">Responder todas correctamente</button>
+      <button id="btn-resolver-oculto" class="btn-oculto" type="button" aria-label="Resolver puzzle"></button>
     </footer>
   </main>
 

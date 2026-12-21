@@ -320,20 +320,51 @@
   });
 
   /* ---------- Vídeo final ---------- */
+  let transicionFinalIniciada = false;
+
   function mostrarVideo() {
+    if (transicionFinalIniciada) return;
+    transicionFinalIniciada = true;
     el.fasePreg.hidden = true;
-    el.faseVideo.hidden = false;
-    el.videoTitulo.textContent = (CFG.video && CFG.video.titulo) || "¡Lo conseguiste!";
-    el.videoError.hidden = true;
-    if (CFG.video && CFG.video.poster) el.video.poster = CFG.video.poster;
-    el.video.src = (CFG.video && CFG.video.src) || "";
-    el.video.load();
-    setTimeout(() => el.faseVideo.scrollIntoView({ behavior: "smooth", block: "start" }), 900);
+    el.ayuda.hidden = true;
+
+    // Destaca la pieza central antes de retirar el puzzle.
+    const centro = el.tablero.querySelector(`.celda[data-i="${HUECO}"]`);
+    if (centro) {
+      centro.classList.remove("nueva", "pieza-central-final");
+      void centro.offsetWidth;
+      centro.classList.add("pieza-central-final");
+    }
+    el.tablero.classList.add("celebrando");
+
+    // Mantiene la imagen completa unos segundos y después la desvanece.
+    setTimeout(() => {
+      el.tablero.classList.add("desvaneciendo");
+      setTimeout(() => {
+        el.tablero.hidden = true;
+        el.faseVideo.hidden = false;
+        el.faseVideo.classList.remove("video-entrando");
+        void el.faseVideo.offsetWidth;
+        el.faseVideo.classList.add("video-entrando");
+        el.videoTitulo.textContent = (CFG.video && CFG.video.titulo) || "¡Lo conseguiste!";
+        el.videoError.hidden = true;
+        if (CFG.video && CFG.video.poster) el.video.poster = CFG.video.poster;
+        el.video.src = (CFG.video && CFG.video.src) || "";
+        el.video.load();
+        el.faseVideo.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 1050);
+    }, 2600);
   }
   el.video.addEventListener("error", () => { el.videoError.hidden = false; });
 
   /* ---------- Inicio / reinicio ---------- */
   function iniciar(nuevo) {
+    transicionFinalIniciada = false;
+    el.tablero.hidden = false;
+    el.tablero.classList.remove("celebrando", "desvaneciendo", "resuelto");
+    el.faseVideo.hidden = true;
+    el.faseVideo.classList.remove("video-entrando");
+    el.ayuda.hidden = false;
     S = (!nuevo && cargar()) || estadoNuevo();
     guardar();
 
@@ -353,45 +384,6 @@
     else if (resuelto()) mostrarVideo();
   }
 
-  /* ---------- Controles de prueba ---------- */
-  // Desbloquea todas las preguntas, pero deja el tablero mezclado para probar
-  // la fase de deslizamiento de las piezas.
-  function responderTodasCorrectamente() {
-    bloqueoRespuesta = true;
-    S.unlocked = Q;
-    S.q = Q;
-    guardar();
-    el.fasePreg.hidden = true;
-    el.faseVideo.hidden = true;
-    el.video.pause();
-    el.video.removeAttribute("src");
-    renderProgreso();
-    renderTablero();
-    renderAyuda();
-  }
-
-  // Resuelve directamente el tablero y muestra el vídeo final.
-  function resolverPuzzleCompleto() {
-    bloqueoRespuesta = true;
-    S.arr = [...Array(N).keys()];
-    S.order = [...Array(N).keys()].filter((i) => i !== HUECO);
-    S.unlocked = Q;
-    S.q = Q;
-    guardar();
-    renderProgreso();
-    renderTablero();
-    renderAyuda();
-    mostrarVideo();
-  }
-
-  el.responderTodo.addEventListener("click", () => {
-    if (confirm("¿Marcar todas las respuestas como correctas?")) {
-      responderTodasCorrectamente();
-    }
-  });
-
-  el.resolverOculto.addEventListener("click", resolverPuzzleCompleto);
-
   // El tablero adopta las proporciones reales de las piezas
   const probe = new Image();
   probe.onload = () => {
@@ -400,6 +392,37 @@
     }
   };
   if (CFG.piezas && CFG.piezas[0]) probe.src = CFG.piezas[0];
+
+  // Controles auxiliares de prueba.
+  function responderTodasCorrectamente() {
+    bloqueoRespuesta = true;
+    S.unlocked = Q;
+    S.q = Q;
+    guardar();
+    el.fasePreg.hidden = true;
+    renderProgreso();
+    renderTablero();
+    renderAyuda();
+    el.ayuda.hidden = false;
+  }
+
+  function resolverPuzzleCompleto() {
+    bloqueoRespuesta = true;
+    S.arr = [...Array(N).keys()];
+    S.order = [...Array(N).keys()].filter((i) => i !== HUECO);
+    S.unlocked = Q;
+    S.q = Q;
+    guardar();
+    renderProgreso();
+    renderTablero(HUECO);
+    renderAyuda();
+    mostrarVideo();
+  }
+
+  el.responderTodo.addEventListener("click", () => {
+    if (confirm("¿Marcar todas las respuestas como correctas?")) responderTodasCorrectamente();
+  });
+  el.resolverOculto.addEventListener("click", resolverPuzzleCompleto);
 
   el.reiniciar.addEventListener("click", () => {
     if (confirm("¿Empezar de nuevo? Se perderá el progreso.")) { borrar(); iniciar(true); }
