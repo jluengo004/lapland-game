@@ -90,12 +90,29 @@ body {
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124,140,255,0); }
 }
 
-/* Modo ordenar */
-.tablero.ordenando .celda { cursor: grab; touch-action: none; transition: transform .15s ease, outline-color .15s ease; outline: 2px solid transparent; }
-.tablero.ordenando .celda:hover { outline-color: rgba(124,140,255,.6); }
-.tablero.ordenando .celda.seleccionada { outline: 3px solid var(--acento); transform: scale(.96); }
-.tablero.ordenando .celda.destino { outline: 3px dashed var(--ok); }
+/* Hueco: la casilla vacía hacia la que se deslizan las piezas */
+.celda.hueco {
+  background: transparent;
+  border: 2px dashed rgba(167,174,209,.45);
+}
+
+/* Modo deslizar: solo se mueven las piezas pegadas al hueco */
+.tablero.ordenando .celda.movible {
+  cursor: pointer;
+  touch-action: none;
+  outline: 2px solid rgba(124,140,255,.55);
+  transition: transform .15s ease;
+}
+.tablero.ordenando .celda.movible:hover { transform: scale(.97); }
+.tablero.ordenando .celda.movible:focus-visible { outline: 3px solid var(--acento); }
+.tablero.ordenando .celda:not(.movible):not(.hueco) { opacity: .92; }
+.celda.destino { border-color: var(--ok); background: rgba(62,207,142,.12); }
 .celda.arrastrando { opacity: .35; }
+.celda.rechazo { animation: rechazo .3s ease; }
+@keyframes rechazo {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
 
 .fantasma {
   position: fixed;
@@ -110,7 +127,7 @@ body {
 
 /* Puzzle resuelto: sin huecos, parece la imagen completa */
 .tablero.resuelto { --gap: 0px; border-radius: 10px; overflow: hidden; padding: 0; gap: 0; }
-.tablero.resuelto .celda { border-radius: 0; cursor: default; outline: none; transform: none; }
+.tablero.resuelto .celda { border-radius: 0; cursor: default; outline: none; transform: none; opacity: 1; }
 
 .ayuda { margin: 0; color: var(--suave); font-size: .92rem; text-align: center; min-height: 1.3em; }
 

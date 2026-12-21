@@ -1,10 +1,22 @@
-/* Lógica del puzzle. No hace falta editar este archivo: todo se configura en config.js */
+/* Lógica del puzzle (tipo "puzzle deslizante").
+   No hace falta editar este archivo: todo se configura en config.js
+
+   - 9 casillas (3x3), pero solo 8 piezas se desbloquean (una por pregunta).
+   - La pieza "hueco" (por defecto la nº 5, la del centro) nunca se desbloquea:
+     su casilla queda vacía y las piezas vecinas se deslizan hacia ella.
+   - Al dejar todas las piezas en su sitio, el hueco queda en el centro,
+     aparece la pieza que faltaba y se muestra el vídeo. */
 (function () {
   "use strict";
 
   const CFG = window.PUZZLE_CONFIG;
-  const N = 9; // 3x3
+  const N = 9;      // casillas
+  const Q = N - 1;  // preguntas = piezas desbloqueables
+  const COLS = 3;
   const $ = (id) => document.getElementById(id);
+
+  // Pieza que no se desbloquea (1..9, por defecto 5 = centro). Se numera en orden de lectura.
+  const HUECO = Math.min(N, Math.max(1, parseInt(CFG.piezaHueco, 10) || 5)) - 1;
 
   const el = {
     titulo: $("titulo"), subtitulo: $("subtitulo"),
@@ -17,33 +29,37 @@
   };
 
   /* ---------- Validación de la configuración ---------- */
-  const preguntas = (CFG.preguntas || []).slice(0, N);
+  const preguntas = (CFG.preguntas || []).slice(0, Q);
   if (!Array.isArray(CFG.piezas) || CFG.piezas.length !== N) {
     console.error("config.js: 'piezas' debe tener exactamente 9 rutas.");
   }
-  if (preguntas.length < N) {
-    console.warn(`config.js: hay ${preguntas.length} preguntas; necesitas 9 (una por pieza).`);
+  if (preguntas.length < Q) {
+    console.warn(`config.js: hay ${preguntas.length} preguntas; necesitas ${Q} (una por pieza desbloqueable).`);
+  }
+  if ((CFG.preguntas || []).length > Q) {
+    console.warn(`config.js: solo se usan las ${Q} primeras preguntas.`);
   }
 
   /* ---------- Estado (con guardado en localStorage) ---------- */
-  const KEY = "puzzle-v1:" + (CFG.piezas || []).join("|") + ":" + preguntas.length;
-  let S; // { arr, order, unlocked, q }
-  let seleccion = null; // celda seleccionada al ordenar
+  const KEY = "puzzle-v2:" + (CFG.piezas || []).join("|") + ":" + HUECO + ":" + preguntas.length;
+  let S; // { arr, order, unlocked, q }   arr[casilla] = nº de pieza que hay en ella
   let bloqueoRespuesta = false;
 
   const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+  const borrar = () => { try { localStorage.removeItem(KEY); } catch (_) {} };
   const cargar = () => {
     try {
       const s = JSON.parse(localStorage.getItem(KEY));
-      const esPerm = (a) => Array.isArray(a) && a.length === N && [...a].sort((x, y) => x - y).every((v, i) => v === i);
-      if (s && esPerm(s.arr) && esPerm(s.order) && Number.isInteger(s.unlocked) && s.unlocked >= 0 && s.unlocked <= N) {
+      const distintos = (a, len) => Array.isArray(a) && a.length === len &&
+        new Set(a).size === len && a.every((v) => Number.isInteger(v) && v >= 0 && v < N);
+      if (s && distintos(s.arr, N) && distintos(s.order, Q) &&
+          Number.isInteger(s.unlocked) && s.unlocked >= 0 && s.unlocked <= Q) {
         s.q = s.unlocked;
         return s;
       }
     } catch (_) {}
     return null;
   };
-  const borrar = () => { try { localStorage.removeItem(KEY); } catch (_) {} };
 
   function barajar(a) {
     a = a.slice();
@@ -54,20 +70,41 @@
     return a;
   }
 
-  // Desorden en el que ninguna pieza queda en su sitio correcto
-  function desordenCompleto() {
-    const base = [...Array(N).keys()];
-    let a;
-    do { a = barajar(base); } while (a.some((v, i) => v === i));
-    return a;
+  /* ---------- Geometría ---------- */
+  const fila = (i) => Math.floor(i / COLS);
+  const col = (i) => i % COLS;
+  const adyacentes = (a, b) => Math.abs(fila(a) - fila(b)) + Math.abs(col(a) - col(b)) === 1;
+  const vecinos = (i) => [...Array(N).keys()].filter((j) => adyacentes(i, j));
+
+  /* Mezcla SIEMPRE resoluble: parte del puzzle resuelto y hace movimientos
+     legales al azar (una permutación aleatoria pura sería irresoluble el 50 % de las veces). */
+  function mezclaDeslizante() {
+    let arr, hueco;
+    do {
+      arr = [...Array(N).keys()];
+      hueco = HUECO;
+      let previo = -1;
+      const pasos = 60 + Math.floor(Math.random() * 60);
+      for (let k = 0; k < pasos; k++) {
+        const opciones = vecinos(hueco).filter((v) => v !== previo);
+        const v = opciones[Math.floor(Math.random() * opciones.length)];
+        [arr[hueco], arr[v]] = [arr[v], arr[hueco]];
+        previo = hueco;
+        hueco = v;
+      }
+    } while (hueco === HUECO || arr.filter((p, i) => p !== i).length < 6);
+    return arr;
   }
 
   function estadoNuevo() {
-    return { arr: desordenCompleto(), order: barajar([...Array(N).keys()]), unlocked: 0, q: 0 };
+    const arr = mezclaDeslizante();
+    const hueco = arr.indexOf(HUECO);
+    const order = barajar([...Array(N).keys()].filter((i) => i !== hueco));
+    return { arr, order, unlocked: 0, q: 0 };
   }
 
-  const resuelto = () => S.unlocked === N && S.arr.every((p, i) => p === i);
-  const completoDesbloqueado = () => S.unlocked === N;
+  const todoDesbloqueado = () => S.unlocked === Q;
+  const resuelto = () => todoDesbloqueado() && S.arr.every((p, i) => p === i);
 
   /* ---------- Utilidades de medios ---------- */
   function crearMedia(tipo, src, alt) {
@@ -83,53 +120,60 @@
 
   /* ---------- Tablero ---------- */
   function renderTablero(celdaNueva) {
+    const sol = resuelto();
+    const fase2 = todoDesbloqueado();
+    const hueco = S.arr.indexOf(HUECO);
     const desbloqueadas = new Set(S.order.slice(0, S.unlocked));
-    const ordenando = completoDesbloqueado() && !resuelto();
-    el.tablero.classList.toggle("ordenando", ordenando);
-    el.tablero.classList.toggle("resuelto", resuelto());
+
+    el.tablero.classList.toggle("ordenando", fase2 && !sol);
+    el.tablero.classList.toggle("resuelto", sol);
     el.tablero.replaceChildren();
 
     for (let i = 0; i < N; i++) {
       const c = document.createElement("div");
       c.className = "celda";
       c.dataset.i = i;
-      if (desbloqueadas.has(i)) {
+
+      if (S.arr[i] === HUECO && !sol) {
+        c.classList.add("hueco");
+        c.setAttribute("aria-label", "Hueco");
+      } else if (fase2 || desbloqueadas.has(i)) {
         const img = document.createElement("img");
         img.src = CFG.piezas[S.arr[i]];
         img.alt = "Pieza del puzzle";
         img.draggable = false;
         c.appendChild(img);
         if (i === celdaNueva) c.classList.add("nueva");
+        if (fase2 && !sol && adyacentes(i, hueco)) {
+          c.classList.add("movible");
+          c.tabIndex = 0;
+          c.setAttribute("role", "button");
+          c.setAttribute("aria-label", "Mover pieza al hueco");
+        }
       } else {
         c.classList.add("bloqueada");
         c.setAttribute("aria-label", "Pieza bloqueada");
-      }
-      if (ordenando) {
-        c.tabIndex = 0;
-        c.setAttribute("role", "button");
-        c.setAttribute("aria-label", "Pieza " + (i + 1) + ", pulsa para mover");
-        if (i === seleccion) c.classList.add("seleccionada");
       }
       el.tablero.appendChild(c);
     }
   }
 
   function renderProgreso() {
-    el.barra.style.width = (S.unlocked / N) * 100 + "%";
-    el.progresoTxt.textContent = `${S.unlocked} de ${N} piezas desbloqueadas`;
+    el.barra.style.width = (S.unlocked / Q) * 100 + "%";
+    el.progresoTxt.textContent = `${S.unlocked} de ${Q} piezas desbloqueadas`;
   }
 
   function renderAyuda() {
     if (resuelto()) el.ayuda.textContent = "¡Puzzle completado!";
-    else if (completoDesbloqueado()) el.ayuda.textContent = "Ordena las piezas: arrastra una sobre otra, o toca dos para intercambiarlas.";
-    else el.ayuda.textContent = "Cada respuesta correcta desbloquea una pieza.";
+    else if (todoDesbloqueado()) el.ayuda.textContent = "Desliza las piezas hacia el hueco: toca una pieza pegada a él (o arrástrala hasta él) para moverla.";
+    else el.ayuda.textContent = "Cada respuesta correcta desbloquea una pieza. Una de ellas no se desbloquea nunca: es el hueco.";
   }
 
   /* ---------- Preguntas ---------- */
   function renderPregunta() {
     const p = preguntas[S.q];
     bloqueoRespuesta = false;
-    el.numPreg.textContent = `Pregunta ${S.q + 1} de ${N}`;
+    el.numPreg.textContent = `Pregunta ${S.q + 1} de ${Q}`;
     el.enunciado.textContent = p.pregunta;
     el.feedback.textContent = ""; el.feedback.className = "feedback";
 
@@ -183,11 +227,8 @@
         renderProgreso();
         renderTablero(celda);
         renderAyuda();
-        if (S.unlocked < N) {
-          renderPregunta();
-        } else {
-          el.fasePreg.hidden = true;
-        }
+        if (S.unlocked < Q) renderPregunta();
+        else el.fasePreg.hidden = true;
         el.tablero.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 900);
     } else {
@@ -197,21 +238,22 @@
     }
   }
 
-  /* ---------- Ordenar piezas (clic/tocar o arrastrar) ---------- */
-  function intercambiar(a, b) {
-    [S.arr[a], S.arr[b]] = [S.arr[b], S.arr[a]];
-    seleccion = null;
+  /* ---------- Mover piezas hacia el hueco ---------- */
+  function mover(i) {
+    const hueco = S.arr.indexOf(HUECO);
+    if (!adyacentes(i, hueco)) return;
+    [S.arr[i], S.arr[hueco]] = [S.arr[hueco], S.arr[i]];
     guardar();
-    renderTablero();
+    const fin = resuelto();
+    renderTablero(fin ? HUECO : undefined); // al terminar se revela la pieza que faltaba
     renderAyuda();
-    if (resuelto()) mostrarVideo();
+    if (fin) mostrarVideo();
   }
 
-  function clicCelda(i) {
-    if (seleccion === null) seleccion = i;
-    else if (seleccion === i) seleccion = null;
-    else { intercambiar(seleccion, i); return; }
-    renderTablero();
+  function rechazar(celda) {
+    celda.classList.remove("rechazo");
+    void celda.offsetWidth; // reinicia la animación
+    celda.classList.add("rechazo");
   }
 
   let drag = null;
@@ -223,7 +265,8 @@
   el.tablero.addEventListener("pointerdown", (e) => {
     if (!el.tablero.classList.contains("ordenando") || e.button > 0) return;
     const c = e.target.closest(".celda");
-    if (!c) return;
+    if (!c || c.classList.contains("hueco")) return;
+    if (!c.classList.contains("movible")) { rechazar(c); return; }
     drag = { i: +c.dataset.i, cell: c, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, over: null };
   });
 
@@ -245,9 +288,10 @@
     g.style.left = e.clientX - g.offsetWidth / 2 + "px";
     g.style.top = e.clientY - g.offsetHeight / 2 + "px";
     const t = celdaDe(e.clientX, e.clientY);
-    if (drag.over && drag.over !== t) drag.over.classList.remove("destino");
-    if (t && t !== drag.cell) t.classList.add("destino");
-    drag.over = t;
+    const nuevo = t && t.classList.contains("hueco") ? t : null;
+    if (drag.over && drag.over !== nuevo) drag.over.classList.remove("destino");
+    if (nuevo) nuevo.classList.add("destino");
+    drag.over = nuevo;
   });
 
   function terminarDrag(e, cancelado) {
@@ -257,23 +301,20 @@
     d.cell.classList.remove("arrastrando");
     if (d.over) d.over.classList.remove("destino");
     if (cancelado) return;
-    if (!d.moved) { clicCelda(d.i); return; }
+    if (!d.moved) { mover(d.i); return; }                  // toque / clic
     const t = celdaDe(e.clientX, e.clientY);
-    if (t && +t.dataset.i !== d.i) intercambiar(d.i, +t.dataset.i);
+    if (t && t.classList.contains("hueco")) mover(d.i);    // arrastrada hasta el hueco
   }
   window.addEventListener("pointerup", (e) => terminarDrag(e, false));
   window.addEventListener("pointercancel", (e) => terminarDrag(e, true));
 
-  // Teclado: Enter/Espacio sobre una pieza
+  // Teclado: Enter/Espacio sobre una pieza que esté junto al hueco
   el.tablero.addEventListener("keydown", (e) => {
-    if (!el.tablero.classList.contains("ordenando")) return;
     if (e.key !== "Enter" && e.key !== " ") return;
-    const c = e.target.closest(".celda");
+    const c = e.target.closest(".celda.movible");
     if (!c) return;
     e.preventDefault();
-    clicCelda(+c.dataset.i);
-    const nuevo = el.tablero.querySelector(`.celda[data-i="${c.dataset.i}"]`);
-    if (nuevo) nuevo.focus();
+    mover(+c.dataset.i);
   });
 
   /* ---------- Vídeo final ---------- */
@@ -285,14 +326,13 @@
     if (CFG.video && CFG.video.poster) el.video.poster = CFG.video.poster;
     el.video.src = (CFG.video && CFG.video.src) || "";
     el.video.load();
-    setTimeout(() => el.faseVideo.scrollIntoView({ behavior: "smooth", block: "start" }), 700);
+    setTimeout(() => el.faseVideo.scrollIntoView({ behavior: "smooth", block: "start" }), 900);
   }
   el.video.addEventListener("error", () => { el.videoError.hidden = false; });
 
   /* ---------- Inicio / reinicio ---------- */
   function iniciar(nuevo) {
     S = (!nuevo && cargar()) || estadoNuevo();
-    seleccion = null;
     guardar();
 
     el.titulo.textContent = CFG.titulo || "Puzzle";
@@ -301,14 +341,14 @@
 
     el.faseVideo.hidden = true;
     el.video.removeAttribute("src");
-    el.fasePreg.hidden = completoDesbloqueado();
+    el.fasePreg.hidden = todoDesbloqueado();
 
     renderProgreso();
     renderTablero();
     renderAyuda();
 
-    if (!completoDesbloqueado()) renderPregunta();
-    else if (resuelto()) { el.fasePreg.hidden = true; el.faseVideo.hidden = false; mostrarVideo(); }
+    if (!todoDesbloqueado()) renderPregunta();
+    else if (resuelto()) mostrarVideo();
   }
 
   // El tablero adopta las proporciones reales de las piezas

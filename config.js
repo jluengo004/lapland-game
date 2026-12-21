@@ -38,7 +38,7 @@ window.PUZZLE_CONFIG = {
 
   // Vídeo que aparece al completar el puzzle.
   video: {
-    src: "assets/video/Pole_North_v2.mp4",
+    src: "assets/video/video.mp4",
     poster: "", // opcional: imagen de portada, p. ej. "assets/video/portada.jpg"
     titulo: "¡Lo conseguiste!",
   },
