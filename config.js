@@ -31,14 +31,14 @@ window.PUZZLE_CONFIG = {
 
   // Los 9 trozos de la imagen original, en orden de lectura.
   piezas: [
-    "assets/piezas/1.jpg", "assets/piezas/2.jpg", "assets/piezas/3.jpg",
-    "assets/piezas/4.jpg", "assets/piezas/5.jpg", "assets/piezas/6.jpg",
-    "assets/piezas/7.jpg", "assets/piezas/8.jpg", "assets/piezas/9.jpg",
+    "assets/piezas/1.png", "assets/piezas/2.png", "assets/piezas/3.png",
+    "assets/piezas/4.png", "assets/piezas/5.png", "assets/piezas/6.png",
+    "assets/piezas/7.png", "assets/piezas/8.png", "assets/piezas/9.png",
   ],
 
   // Vídeo que aparece al completar el puzzle.
   video: {
-    src: "assets/video/video.mp4",
+    src: "assets/video/Pole_North_v2.mp4",
     poster: "", // opcional: imagen de portada, p. ej. "assets/video/portada.jpg"
     titulo: "¡Lo conseguiste!",
   },
