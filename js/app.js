@@ -26,6 +26,8 @@
     mediaPreg: $("media-pregunta"), respuestas: $("respuestas"), feedback: $("feedback"),
     faseVideo: $("fase-video"), videoTitulo: $("video-titulo"), video: $("video"), videoError: $("video-error"),
     reiniciar: $("btn-reiniciar"),
+    responderTodo: $("btn-responder-todo"),
+    resolverOculto: $("btn-resolver-oculto"),
   };
 
   /* ---------- Validación de la configuración ---------- */
@@ -160,7 +162,7 @@
 
   function renderProgreso() {
     el.barra.style.width = (S.unlocked / Q) * 100 + "%";
-    el.progresoTxt.textContent = `${S.unlocked} de ${Q} piezas desbloqueadas`;
+    el.progresoTxt.textContent = `${S.unlocked} de ${Q} piezas desbloqueadas.  PRUEBA`;
   }
 
   function renderAyuda() {
@@ -350,6 +352,45 @@
     if (!todoDesbloqueado()) renderPregunta();
     else if (resuelto()) mostrarVideo();
   }
+
+  /* ---------- Controles de prueba ---------- */
+  // Desbloquea todas las preguntas, pero deja el tablero mezclado para probar
+  // la fase de deslizamiento de las piezas.
+  function responderTodasCorrectamente() {
+    bloqueoRespuesta = true;
+    S.unlocked = Q;
+    S.q = Q;
+    guardar();
+    el.fasePreg.hidden = true;
+    el.faseVideo.hidden = true;
+    el.video.pause();
+    el.video.removeAttribute("src");
+    renderProgreso();
+    renderTablero();
+    renderAyuda();
+  }
+
+  // Resuelve directamente el tablero y muestra el vídeo final.
+  function resolverPuzzleCompleto() {
+    bloqueoRespuesta = true;
+    S.arr = [...Array(N).keys()];
+    S.order = [...Array(N).keys()].filter((i) => i !== HUECO);
+    S.unlocked = Q;
+    S.q = Q;
+    guardar();
+    renderProgreso();
+    renderTablero();
+    renderAyuda();
+    mostrarVideo();
+  }
+
+  el.responderTodo.addEventListener("click", () => {
+    if (confirm("¿Marcar todas las respuestas como correctas?")) {
+      responderTodasCorrectamente();
+    }
+  });
+
+  el.resolverOculto.addEventListener("click", resolverPuzzleCompleto);
 
   // El tablero adopta las proporciones reales de las piezas
   const probe = new Image();
