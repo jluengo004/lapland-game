@@ -83,7 +83,7 @@ window.PUZZLE_CONFIG = {
       pregunta: "¿Donde se encuentra este verde paseo?",
       media: { tipo: "imagen", src: "assets/media/paseo.jpg" },
       respuestas: ["Hawaii", "Islandia", "Navarra", "Francia"],
-      correcta: 1,
+      correcta: 2,
     },
     {
       pregunta: "Bonita foto de tu legado pero...¿En que año se hundió Burón?",
