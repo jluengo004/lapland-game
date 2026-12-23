@@ -31,7 +31,6 @@
     mediaPreg: $("media-pregunta"), respuestas: $("respuestas"), feedback: $("feedback"),
     faseVideo: $("fase-video"), videoTitulo: $("video-titulo"), video: $("video"), videoError: $("video-error"),
     reiniciar: $("btn-reiniciar"),
-    responderTodo: $("btn-responder-todo"),
     resolverOculto: $("btn-resolver-oculto"),
     bienvenida: $("bienvenida"), bienTitulo: $("bienvenida-titulo"), bienTexto: $("bienvenida-texto"),
     bienRecom: $("bienvenida-recomendacion"), continuar: $("btn-continuar"),
@@ -512,9 +511,6 @@
     mostrarVideo();
   }
 
-  el.responderTodo.addEventListener("click", () => {
-    if (confirm("¿Marcar todas las respuestas como correctas?")) responderTodasCorrectamente();
-  });
   el.resolverOculto.addEventListener("click", resolverPuzzleCompleto);
 
   el.reiniciar.addEventListener("click", () => {
