@@ -52,6 +52,7 @@
   if (musica) musica.loop = true;
   const fxOk = nuevoAudio(AUD.correcto, VOL_FX);
   const fxMal = nuevoAudio(AUD.incorrecto, VOL_FX);
+  const fxFin = nuevoAudio(AUD.completado, VOL_FX);
 
   let sonidoActivo = true;        // botón "Sonido"
   let bienvenidaCerrada = false;  // la música solo puede empezar tras un clic del usuario
@@ -414,6 +415,7 @@
   function mostrarVideo() {
     if (transicionFinalIniciada) return;
     transicionFinalIniciada = true;
+    if (bienvenidaCerrada) efecto(fxFin); // sonido de puzzle completado
     el.fasePreg.hidden = true;
     el.ayuda.hidden = true;
 

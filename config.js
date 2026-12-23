@@ -62,9 +62,13 @@ window.PUZZLE_CONFIG = {
     musica: "assets/audio/musica.mp3",        // música de fondo (en bucle)
     correcto: "assets/audio/correcto.mp3",    // al acertar
     incorrecto: "assets/audio/incorrecto.mp3",// al fallar
+    completado: "assets/audio/completado.mp3",// al completar el puzzle
     volumenMusica: 0.35,                      // 0 a 1
     volumenEfectos: 0.8,                      // 0 a 1
   },
+
+  // Nieve de fondo. activa: false la quita; copos: cantidad aprox.; velocidad: 1 normal.
+  nieve: { activa: true, copos: 70, velocidad: 1 },
 
   // Vídeo que aparece al completar el puzzle.
   video: {

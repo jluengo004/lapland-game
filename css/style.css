@@ -272,3 +272,6 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
 .btn-continuar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 body.con-bienvenida { overflow: hidden; }
 .pie .btn-secundario + .btn-secundario { margin-left: 8px; }
+
+/* Nieve: capa de decoración por encima del contenido pero por debajo del aviso de bienvenida */
+.nieve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 900; }
