@@ -1,7 +1,11 @@
 /* Lógica del puzzle (tipo "puzzle deslizante").
    No hace falta editar este archivo: todo se configura en config.js
 
-   - 9 casillas (3x3), pero solo 8 piezas se desbloquean (una por pregunta).
+   - 9 casillas (3x3), pero solo 8 piezas se desbloquean (una por acierto).
+   - Hay un banco de preguntas que se presentan en orden aleatorio. Si fallas una,
+     pasa a la siguiente y la fallada vuelve a salir más tarde; si la aciertas,
+     se desbloquea una pieza y esa pregunta sale del banco.
+   - Tras 7 aciertos, la siguiente pregunta es la pregunta final ("preguntaFinal").
    - La pieza "hueco" (por defecto la nº 5, la del centro) nunca se desbloquea:
      su casilla queda vacía y las piezas vecinas se deslizan hacia ella.
    - Al dejar todas las piezas en su sitio, el hueco queda en el centro,
@@ -11,7 +15,8 @@
 
   const CFG = window.PUZZLE_CONFIG;
   const N = 9;      // casillas
-  const Q = N - 1;  // preguntas = piezas desbloqueables
+  const Q = N - 1;  // piezas desbloqueables = aciertos totales (7 normales + 1 final)
+  const ACIERTOS_FINAL = Q - 1; // tras estos aciertos sale la pregunta final
   const COLS = 3;
   const $ = (id) => document.getElementById(id);
 
@@ -31,20 +36,26 @@
   };
 
   /* ---------- Validación de la configuración ---------- */
-  const preguntas = (CFG.preguntas || []).slice(0, Q);
+  let pool = (CFG.preguntas || []).slice();           // banco de preguntas normales
+  let FINAL = CFG.preguntaFinal || null;               // pregunta final
+  if (!FINAL && pool.length) {
+    console.error("config.js: falta 'preguntaFinal'; se usa la última de 'preguntas' como final.");
+    FINAL = pool.pop();
+  }
   if (!Array.isArray(CFG.piezas) || CFG.piezas.length !== N) {
     console.error("config.js: 'piezas' debe tener exactamente 9 rutas.");
   }
-  if (preguntas.length < Q) {
-    console.warn(`config.js: hay ${preguntas.length} preguntas; necesitas ${Q} (una por pieza desbloqueable).`);
-  }
-  if ((CFG.preguntas || []).length > Q) {
-    console.warn(`config.js: solo se usan las ${Q} primeras preguntas.`);
+  if (pool.length < ACIERTOS_FINAL) {
+    console.error(`config.js: hay ${pool.length} preguntas en 'preguntas'; hacen falta al menos ${ACIERTOS_FINAL}.`);
+  } else if (pool.length < ACIERTOS_FINAL + 2) {
+    console.warn(`config.js: con ${pool.length} preguntas casi no hay margen de fallo (recomendado: ${ACIERTOS_FINAL + 2}).`);
   }
 
   /* ---------- Estado (con guardado en localStorage) ---------- */
-  const KEY = "puzzle-v2:" + (CFG.piezas || []).join("|") + ":" + HUECO + ":" + preguntas.length;
-  let S; // { arr, order, unlocked, q }   arr[casilla] = nº de pieza que hay en ella
+  const KEY = "puzzle-v3:" + (CFG.piezas || []).join("|") + ":" + HUECO + ":" + pool.length;
+  // arr[casilla] = nº de pieza que hay en ella · order = orden en que se desbloquean las casillas
+  // unlocked = aciertos · cola = índices de 'pool' pendientes (la primera es la pregunta actual)
+  let S; // { arr, order, unlocked, cola }
   let bloqueoRespuesta = false;
 
   const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
@@ -54,9 +65,11 @@
       const s = JSON.parse(localStorage.getItem(KEY));
       const distintos = (a, len) => Array.isArray(a) && a.length === len &&
         new Set(a).size === len && a.every((v) => Number.isInteger(v) && v >= 0 && v < N);
-      if (s && distintos(s.arr, N) && distintos(s.order, Q) &&
-          Number.isInteger(s.unlocked) && s.unlocked >= 0 && s.unlocked <= Q) {
-        s.q = s.unlocked;
+      const colaOk = Array.isArray(s && s.cola) && new Set(s.cola).size === s.cola.length &&
+        s.cola.every((v) => Number.isInteger(v) && v >= 0 && v < pool.length);
+      if (s && distintos(s.arr, N) && distintos(s.order, Q) && colaOk &&
+          Number.isInteger(s.unlocked) && s.unlocked >= 0 && s.unlocked <= Q &&
+          (s.unlocked >= ACIERTOS_FINAL || s.cola.length > 0)) {
         return s;
       }
     } catch (_) {}
@@ -102,8 +115,13 @@
     const arr = mezclaDeslizante();
     const hueco = arr.indexOf(HUECO);
     const order = barajar([...Array(N).keys()].filter((i) => i !== hueco));
-    return { arr, order, unlocked: 0, q: 0 };
+    // Orden aleatorio de las preguntas normales en cada partida nueva
+    const cola = barajar([...Array(pool.length).keys()]);
+    return { arr, order, unlocked: 0, cola };
   }
+
+  const enFinal = () => S.unlocked >= ACIERTOS_FINAL && S.unlocked < Q;
+  const preguntaActual = () => (enFinal() ? FINAL : pool[S.cola[0]]);
 
   const todoDesbloqueado = () => S.unlocked === Q;
   const resuelto = () => todoDesbloqueado() && S.arr.every((p, i) => p === i);
@@ -173,9 +191,12 @@
 
   /* ---------- Preguntas ---------- */
   function renderPregunta() {
-    const p = preguntas[S.q];
+    const p = preguntaActual();
     bloqueoRespuesta = false;
-    el.numPreg.textContent = `Pregunta ${S.q + 1} de ${Q}`;
+    el.fasePreg.classList.toggle("final", enFinal());
+    el.numPreg.textContent = enFinal()
+      ? "⭐ Pregunta final"
+      : `Aciertos: ${S.unlocked} de ${ACIERTOS_FINAL}`;
     el.enunciado.textContent = p.pregunta;
     el.feedback.textContent = ""; el.feedback.className = "feedback";
 
@@ -212,9 +233,13 @@
 
   function responder(idx, nodo) {
     if (bloqueoRespuesta || nodo.classList.contains("mal")) return;
-    const p = preguntas[S.q];
+    const p = preguntaActual();
+    const final = enFinal();
 
-    if (idx === p.correcta) {
+    // 'correcta' puede ser un número (una válida) o una lista [0, 2] (varias válidas)
+    const esCorrecta = Array.isArray(p.correcta) ? p.correcta.includes(idx) : idx === p.correcta;
+
+    if (esCorrecta) {
       bloqueoRespuesta = true;
       nodo.classList.add("bien");
       el.feedback.textContent = "¡Correcto! Pieza desbloqueada 🎉";
@@ -224,7 +249,7 @@
       setTimeout(() => {
         const celda = S.order[S.unlocked];
         S.unlocked += 1;
-        S.q = S.unlocked;
+        if (!final) S.cola.shift();           // la pregunta acertada sale del banco
         guardar();
         renderProgreso();
         renderTablero(celda);
@@ -233,10 +258,21 @@
         else el.fasePreg.hidden = true;
         el.tablero.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 900);
-    } else {
+    } else if (final) {
+      // La pregunta final se puede reintentar hasta acertarla
       nodo.classList.add("mal", "off");
       el.feedback.textContent = "Respuesta incorrecta, prueba otra.";
       el.feedback.className = "feedback error";
+    } else {
+      // Fallo en una pregunta normal: se pasa a la siguiente y esta vuelve a salir más tarde
+      bloqueoRespuesta = true;
+      nodo.classList.add("mal");
+      [...el.respuestas.children].forEach((n) => n.classList.add("off"));
+      el.feedback.textContent = "Respuesta incorrecta. Pasamos a otra pregunta; esta volverá a salir más tarde.";
+      el.feedback.className = "feedback error";
+      S.cola.push(S.cola.shift());
+      guardar();
+      setTimeout(renderPregunta, 1500);
     }
   }
 
@@ -397,7 +433,6 @@
   function responderTodasCorrectamente() {
     bloqueoRespuesta = true;
     S.unlocked = Q;
-    S.q = Q;
     guardar();
     el.fasePreg.hidden = true;
     renderProgreso();
@@ -411,7 +446,6 @@
     S.arr = [...Array(N).keys()];
     S.order = [...Array(N).keys()].filter((i) => i !== HUECO);
     S.unlocked = Q;
-    S.q = Q;
     guardar();
     renderProgreso();
     renderTablero(HUECO);

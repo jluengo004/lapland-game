@@ -232,3 +232,10 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
 .btn-prueba:hover { border-color: var(--suave); background: rgba(127,127,127,.08); }
 .btn-oculto { display: block; width: 100%; height: 24px; margin: 0; padding: 0; border: 0; background: transparent; opacity: 0; cursor: pointer; }
 .btn-oculto:focus-visible { outline: 2px dashed currentColor; opacity: 1; }
+
+/* Pregunta final */
+.tarjeta.final { box-shadow: 0 0 0 2px var(--acento), 0 0 28px rgba(124,140,255,.35); }
+.tarjeta.final .num-pregunta { color: #ffd166; }
+
+/* Al terminar, el tablero oculto no debe ocupar espacio sobre el vídeo */
+.tablero[hidden] { display: none; }

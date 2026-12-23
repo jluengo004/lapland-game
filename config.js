@@ -12,7 +12,14 @@
    2) VÍDEO: copia tu vídeo en assets/video/ y ajusta "video.src".
       (GitHub limita los archivos a 100 MB; mira el README si pesa mucho.)
 
-   3) PREGUNTAS: necesitas 9 (una por cada trozo). Cada pregunta tiene:
+   3) PREGUNTAS: dos bloques.
+        - "preguntas":     banco de 9 preguntas normales. Salen en orden aleatorio.
+                           Si fallas una, pasa a la siguiente y esa vuelve a salir más tarde;
+                           si la aciertas, se desbloquea una pieza y sale del banco.
+                           Al acertar 7, la siguiente pregunta es la final.
+        - "preguntaFinal": una pregunta final (se puede reintentar hasta acertarla;
+                           al acertarla se desbloquea la 8ª pieza).
+      Cada pregunta tiene:
         - pregunta:   texto
         - media:      (opcional) imagen o vídeo bajo la pregunta
                       { tipo: "imagen", src: "assets/media/foto.jpg" }
@@ -39,67 +46,74 @@ window.PUZZLE_CONFIG = {
   // Vídeo que aparece al completar el puzzle.
   video: {
     src: "assets/video/video.mp4",
-    poster: "", // opcional: imagen de portada, p. ej. "assets/video/portada.jpg"
+    poster: "assets/video/portada.png", // opcional: imagen de portada, p. ej. "assets/video/portada.jpg"
     titulo: "¡Lo conseguiste!",
   },
 
-  // ---- EJEMPLOS: sustitúyelos por tus preguntas ----
+  // ---- Pregunta final (la que aparece tras 7 aciertos) ----
+  preguntaFinal: {
+    pregunta: "PREGUNTA FINAL: ¿Querrás hacer otro viaje conmigo mientras recordamos los anteriores?",
+      media: { tipo: "imagen", src: "assets/media/final.jpg" },
+    respuestas: ["Sí", "Já", "'Ae'", "Joo"],
+    correcta: [1,2,3,4],
+  },
+
+  // ---- Banco de 9 preguntas normales (EJEMPLOS: sustitúyelos por las tuyas) ----
   preguntas: [
     {
-      pregunta: "¿Cuál es la capital de España?",
-      respuestas: ["Barcelona", "Madrid", "Sevilla", "Valencia"],
-      correcta: 1,
-    },
-    {
       // Pregunta con una imagen debajo del enunciado
-      pregunta: "¿Qué forma geométrica aparece en la imagen?",
-      media: { tipo: "imagen", src: "assets/media/ejemplo.jpg" },
-      respuestas: ["Un triángulo", "Un cuadrado", "Un círculo", "Un rombo"],
-      correcta: 2,
-    },
-    {
-      pregunta: "¿Cuántos días tiene una semana?",
-      respuestas: ["5", "6", "7", "8"],
-      correcta: 2,
-    },
-    {
-      pregunta: "¿Cuál es el planeta más grande del sistema solar?",
-      respuestas: ["Saturno", "Júpiter", "Neptuno", "Tierra"],
-      correcta: 1,
-    },
-    {
-      // Ejemplo de respuestas con imagen (descomenta y ajusta tus rutas):
-      pregunta: "¿Cuál de estos colores es el que resulta de mezclar azul y amarillo?",
-      respuestas: ["Verde", "Naranja", "Morado", "Rosa"],
-      correcta: 0,
-      // respuestas: [
-      //   { texto: "Verde",   imagen: "assets/media/verde.jpg" },
-      //   { texto: "Naranja", imagen: "assets/media/naranja.jpg" },
-      //   { texto: "Morado",  imagen: "assets/media/morado.jpg" },
-      //   { texto: "Rosa",    imagen: "assets/media/rosa.jpg" },
-      // ],
-    },
-    {
-      // Ejemplo con vídeo en la pregunta (descomenta y ajusta tu ruta):
-      pregunta: "¿Cuántos lados tiene un hexágono?",
-      // media: { tipo: "video", src: "assets/media/clip.mp4" },
-      respuestas: ["5", "6", "7", "8"],
-      correcta: 1,
-    },
-    {
-      pregunta: "¿En qué continente está Egipto?",
-      respuestas: ["Asia", "Europa", "África", "Oceanía"],
-      correcta: 2,
-    },
-    {
-      pregunta: "¿Cuántos minutos tiene una hora?",
-      respuestas: ["30", "45", "60", "100"],
-      correcta: 2,
-    },
-    {
-      pregunta: "¿Qué océano baña la costa este de España?",
-      respuestas: ["Atlántico", "Pacífico", "Índico", "Ninguno: es el mar Mediterráneo"],
+      pregunta: "¿Cómo se llama esta casacada?",
+      media: { tipo: "imagen", src: "assets/media/cascada.jpg" },
+      respuestas: ["Bruarfoss", "Godafoss", "Gullfoss", "Selfoss"],
       correcta: 3,
     },
+    {
+      pregunta: "Nombre de este puedo costero especializado en avistamiento de ballenas",
+      media: { tipo: "imagen", src: "assets/media/pueblo.jpg" },
+      respuestas: ["Húsavík", "Kittila","Myvatn", "Vik"],
+      correcta: 1,
+    },
+    {
+      pregunta: "¿Cuándo se grabo este famoso disco: 'La perdida de visión'?",
+      media: { tipo: "imagen", src: "assets/media/disco.jpg" },
+      respuestas: ["Marzo 2024", "Junio 2024", "Marzo 2025", "Junio 2025"],
+      correcta: 1,
+    },
+    {
+      pregunta: "¿Donde se encuentra este verde paseo?",
+      media: { tipo: "imagen", src: "assets/media/paseo.jpg" },
+      respuestas: ["Hawaii", "Islandia", "Navarra", "Francia"],
+      correcta: 2,
+    },
+    {
+      pregunta: "Bonita foto de tu legado pero...¿En que año se hundió Burón?",
+      media: { tipo: "imagen", src: "assets/media/buron.jpg" },
+      respuestas: ["1957", "1967", "1977", "1987"],
+      correcta: 4,
+    },
+    {
+      pregunta: "¿En qué isla vivimos este bonito atardecer?",
+      media: { tipo: "imagen", src: "assets/media/isla.jpg" },
+      respuestas: ["Kauai","Maui", "Waimea", "O'ahu"],
+      correcta: 2,
+    },
+    {
+      pregunta: "¿Nombre de la playa donde apareció terminator?",
+      media: { tipo: "imagen", src: "assets/media/playa.jpg" },
+      respuestas: ["Hanakapi'ai", "Hanalei Beach", "Turtle Beach", "Poipu Beach"],
+      correcta: 1,
+    },
+    {
+      pregunta: "¿Dónde estaba este hotel?",
+      media: { tipo: "imagen", src: "assets/media/piscina.jpg" },
+      respuestas: ["Arriondas, Asturias", "Arriondas, Cantabria", "Caleao, Asturias", "Caleao, Cantabria"],
+      correcta: 3,
+    },
+    {
+      pregunta: "¿Nombre de este cañon?",
+      media: { tipo: "imagen", src: "assets/media/canon.jpg" },
+      respuestas: ["Kalalau", "Waipiʻo", "Waimanu", "Waimea"],
+      correcta: 4,
+    }
   ],
 };
