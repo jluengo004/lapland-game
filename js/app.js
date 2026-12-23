@@ -33,7 +33,57 @@
     reiniciar: $("btn-reiniciar"),
     responderTodo: $("btn-responder-todo"),
     resolverOculto: $("btn-resolver-oculto"),
+    bienvenida: $("bienvenida"), bienTitulo: $("bienvenida-titulo"), bienTexto: $("bienvenida-texto"),
+    bienRecom: $("bienvenida-recomendacion"), continuar: $("btn-continuar"),
+    sonido: $("btn-sonido"),
   };
+
+  /* ---------- Audio: música de fondo y efectos ---------- */
+  const AUD = CFG.audio || {};
+  const VOL_MUSICA = Math.min(1, Math.max(0, AUD.volumenMusica ?? 0.35));
+  const VOL_FX = Math.min(1, Math.max(0, AUD.volumenEfectos ?? 0.8));
+  const nuevoAudio = (src, vol) => {
+    if (!src) return null;
+    const a = new Audio(src);
+    a.preload = "auto"; a.volume = vol;
+    return a;
+  };
+  const musica = nuevoAudio(AUD.musica, VOL_MUSICA);
+  if (musica) musica.loop = true;
+  const fxOk = nuevoAudio(AUD.correcto, VOL_FX);
+  const fxMal = nuevoAudio(AUD.incorrecto, VOL_FX);
+
+  let sonidoActivo = true;        // botón "Sonido"
+  let bienvenidaCerrada = false;  // la música solo puede empezar tras un clic del usuario
+  let musicaCortadaPorVideo = false;
+  let fadeTimer = null;
+
+  const reproducir = (a) => {
+    if (!a) return;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {}); // el navegador puede bloquear el audio: no pasa nada
+  };
+  function efecto(a) {
+    if (!a || !sonidoActivo) return;
+    try { a.currentTime = 0; } catch (_) {}
+    reproducir(a);
+  }
+  function arrancarMusica() {
+    if (!musica || !sonidoActivo || !bienvenidaCerrada || musicaCortadaPorVideo) return;
+    clearInterval(fadeTimer);
+    musica.volume = VOL_MUSICA;
+    reproducir(musica);
+  }
+  function apagarMusica(conFundido) {
+    if (!musica) return;
+    clearInterval(fadeTimer);
+    if (!conFundido) { musica.pause(); return; }
+    fadeTimer = setInterval(() => {
+      const v = musica.volume - VOL_MUSICA / 20;
+      if (v <= 0.01) { clearInterval(fadeTimer); musica.pause(); musica.volume = VOL_MUSICA; }
+      else musica.volume = v;
+    }, 50); // fundido de 1 segundo
+  }
 
   /* ---------- Validación de la configuración ---------- */
   let pool = (CFG.preguntas || []).slice();           // banco de preguntas normales
@@ -242,6 +292,7 @@
     if (esCorrecta) {
       bloqueoRespuesta = true;
       nodo.classList.add("bien");
+      efecto(fxOk);
       el.feedback.textContent = "¡Correcto! Pieza desbloqueada 🎉";
       el.feedback.className = "feedback ok";
       [...el.respuestas.children].forEach((n) => n.classList.add("off"));
@@ -261,11 +312,13 @@
     } else if (final) {
       // La pregunta final se puede reintentar hasta acertarla
       nodo.classList.add("mal", "off");
+      efecto(fxMal);
       el.feedback.textContent = "Respuesta incorrecta, prueba otra.";
       el.feedback.className = "feedback error";
     } else {
       // Fallo en una pregunta normal: se pasa a la siguiente y esta vuelve a salir más tarde
       bloqueoRespuesta = true;
+      efecto(fxMal);
       nodo.classList.add("mal");
       [...el.respuestas.children].forEach((n) => n.classList.add("off"));
       el.feedback.textContent = "Respuesta incorrecta. Pasamos a otra pregunta; esta volverá a salir más tarde.";
@@ -379,6 +432,8 @@
       setTimeout(() => {
         el.tablero.hidden = true;
         el.faseVideo.hidden = false;
+        musicaCortadaPorVideo = true;   // aparece el reproductor: la música se apaga
+        apagarMusica(true);
         el.faseVideo.classList.remove("video-entrando");
         void el.faseVideo.offsetWidth;
         el.faseVideo.classList.add("video-entrando");
@@ -396,6 +451,8 @@
   /* ---------- Inicio / reinicio ---------- */
   function iniciar(nuevo) {
     transicionFinalIniciada = false;
+    musicaCortadaPorVideo = false;
+    arrancarMusica(); // solo suena si ya se cerró la bienvenida
     el.tablero.hidden = false;
     el.tablero.classList.remove("celebrando", "desvaneciendo", "resuelto");
     el.faseVideo.hidden = true;
@@ -460,6 +517,41 @@
 
   el.reiniciar.addEventListener("click", () => {
     if (confirm("¿Empezar de nuevo? Se perderá el progreso.")) { borrar(); iniciar(true); }
+  });
+
+  /* ---------- Bienvenida y botón de sonido ---------- */
+  function cerrarBienvenida() {
+    el.bienvenida.hidden = true;
+    document.body.classList.remove("con-bienvenida");
+    bienvenidaCerrada = true;
+    arrancarMusica(); // el clic en "Continuar" permite que el navegador reproduzca audio
+  }
+
+  const B = CFG.bienvenida;
+  if (B && (B.titulo || (B.parrafos && B.parrafos.length))) {
+    el.bienTitulo.textContent = B.titulo || "";
+    (B.parrafos || []).forEach((t) => {
+      const p = document.createElement("p");
+      p.textContent = t;
+      el.bienTexto.appendChild(p);
+    });
+    el.bienRecom.textContent = B.recomendacion || "";
+    el.bienRecom.hidden = !B.recomendacion;
+    el.continuar.textContent = B.boton || "Continuar";
+    el.bienvenida.hidden = false;
+    document.body.classList.add("con-bienvenida");
+    el.continuar.addEventListener("click", cerrarBienvenida);
+    el.continuar.focus();
+  } else {
+    bienvenidaCerrada = true; // sin mensaje: la música empezará con el primer clic
+    document.addEventListener("pointerdown", arrancarMusica, { once: true });
+  }
+
+  el.sonido.addEventListener("click", () => {
+    sonidoActivo = !sonidoActivo;
+    el.sonido.textContent = sonidoActivo ? "🔊 Sonido: sí" : "🔇 Sonido: no";
+    el.sonido.setAttribute("aria-pressed", String(sonidoActivo));
+    if (sonidoActivo) arrancarMusica(); else apagarMusica(false);
   });
 
   iniciar(false);

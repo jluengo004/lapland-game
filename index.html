@@ -40,11 +40,22 @@
     </section>
 
     <footer class="pie">
+      <button id="btn-sonido" class="btn-secundario" type="button" aria-pressed="true">🔊 Sonido: sí</button>
       <button id="btn-reiniciar" class="btn-secundario" type="button">Reiniciar</button>
       <button id="btn-responder-todo" class="btn-prueba" type="button">Responder todas correctamente</button>
       <button id="btn-resolver-oculto" class="btn-oculto" type="button" aria-label="Resolver puzzle"></button>
     </footer>
   </main>
+
+  <!-- Mensaje de bienvenida (el texto se edita en config.js) -->
+  <div id="bienvenida" class="bienvenida" role="dialog" aria-modal="true" aria-labelledby="bienvenida-titulo" hidden>
+    <div class="bienvenida-caja">
+      <h2 id="bienvenida-titulo"></h2>
+      <div id="bienvenida-texto"></div>
+      <p id="bienvenida-recomendacion" class="recomendacion"></p>
+      <button id="btn-continuar" class="btn-continuar" type="button">Continuar</button>
+    </div>
+  </div>
 
   <script src="config.js"></script>
   <script src="js/app.js"></script>

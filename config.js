@@ -30,6 +30,8 @@
                       { texto: "Esta", imagen: "assets/media/a.jpg" }
                       { texto: "Esta", video:  "assets/media/a.mp4" }
         - correcta:   posición de la respuesta correcta (0, 1, 2 o 3)
+                      Si hay varias válidas, usa una lista: correcta: [0, 2]
+                      (se acepta cualquiera de ellas)
 */
 
 window.PUZZLE_CONFIG = {
@@ -42,6 +44,27 @@ window.PUZZLE_CONFIG = {
     "assets/piezas/4.png", "assets/piezas/5.png", "assets/piezas/6.png",
     "assets/piezas/7.png", "assets/piezas/8.png", "assets/piezas/9.png",
   ],
+
+  // Mensaje de bienvenida que se muestra al entrar (con botón "Continuar").
+  bienvenida: {
+    titulo: "¡¡Bienvenida al puzzle viajero!!",
+    parrafos: [
+      "Responde correctamente 8 preguntas para desbloquear las piezas del puzzle. Una vez desbloqueadas, cuadra el puzzle dejando la pieza vacía en el centro.",
+      "¡Esto completará el puzzle y obtendrás tu premio!",
+    ],
+    recomendacion: "Recomendación: Conecta el móvil a la tele para poder ver el juego en grande",
+    boton: "Continuar",
+  },
+
+  // Sonido. La música empieza al pulsar "Continuar" y se apaga al aparecer el vídeo.
+  // Si quitas una ruta (o pones ""), ese sonido simplemente no suena.
+  audio: {
+    musica: "assets/audio/musica.mp3",        // música de fondo (en bucle)
+    correcto: "assets/audio/correcto.mp3",    // al acertar
+    incorrecto: "assets/audio/incorrecto.mp3",// al fallar
+    volumenMusica: 0.35,                      // 0 a 1
+    volumenEfectos: 0.8,                      // 0 a 1
+  },
 
   // Vídeo que aparece al completar el puzzle.
   video: {

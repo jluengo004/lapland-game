@@ -239,3 +239,36 @@ code { background: var(--panel-2); padding: 1px 5px; border-radius: 4px; }
 
 /* Al terminar, el tablero oculto no debe ocupar espacio sobre el vídeo */
 .tablero[hidden] { display: none; }
+
+/* Mensaje de bienvenida */
+.bienvenida {
+  position: fixed; inset: 0; z-index: 2000;
+  display: grid; place-items: center; padding: 20px;
+  background: rgba(8,10,24,.9); backdrop-filter: blur(6px);
+  animation: aparecerBienvenida .4s ease both;
+}
+.bienvenida[hidden] { display: none; }
+@keyframes aparecerBienvenida { from { opacity: 0; } to { opacity: 1; } }
+.bienvenida-caja {
+  width: min(100%, 520px); max-height: 100%; overflow: auto;
+  background: var(--panel); border-radius: 16px; padding: 28px 24px;
+  text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 0 2px rgba(124,140,255,.5);
+}
+.bienvenida-caja h2 { margin: 0 0 14px; font-size: clamp(1.4rem, 5vw, 1.8rem); }
+.bienvenida-caja p { margin: 0 0 12px; font-size: 1.05rem; }
+.bienvenida-caja .recomendacion {
+  margin: 18px 0 22px; padding: 12px 14px; border-radius: 10px;
+  background: var(--panel-2); color: var(--suave); font-size: .98rem;
+}
+.bienvenida-caja .recomendacion::before { content: "📺 "; }
+.btn-continuar {
+  border: 0; border-radius: 10px; padding: 12px 34px; cursor: pointer;
+  background: linear-gradient(90deg, var(--acento), #9aa6ff); color: #0f1220;
+  font: inherit; font-weight: 700; font-size: 1.05rem;
+  transition: transform .1s, filter .15s;
+}
+.btn-continuar:hover { filter: brightness(1.08); }
+.btn-continuar:active { transform: scale(.97); }
+.btn-continuar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+body.con-bienvenida { overflow: hidden; }
+.pie .btn-secundario + .btn-secundario { margin-left: 8px; }
