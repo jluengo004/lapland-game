@@ -26,7 +26,7 @@
   const el = {
     titulo: $("titulo"), subtitulo: $("subtitulo"),
     barra: $("barra-relleno"), progresoTxt: $("progreso-texto"),
-    tablero: $("tablero"), ayuda: $("ayuda-tablero"),
+    tablero: $("tablero"), ayuda: $("ayuda-tablero"), pista: $("btn-pista"),
     fasePreg: $("fase-preguntas"), numPreg: $("num-pregunta"), enunciado: $("enunciado"),
     mediaPreg: $("media-pregunta"), respuestas: $("respuestas"), feedback: $("feedback"),
     faseVideo: $("fase-video"), videoTitulo: $("video-titulo"), video: $("video"), videoError: $("video-error"),
@@ -197,6 +197,7 @@
 
     el.tablero.classList.toggle("ordenando", fase2 && !sol);
     el.tablero.classList.toggle("resuelto", sol);
+    el.pista.hidden = !fase2 || sol;
     el.tablero.replaceChildren();
 
     for (let i = 0; i < N; i++) {
@@ -329,8 +330,65 @@
     }
   }
 
+  /* ---------- Pistas: calcula los dos próximos movimientos óptimos ---------- */
+  function calcularDosMovimientos() {
+    const inicio = S.arr.join(",");
+    const objetivo = [...Array(N).keys()].join(",");
+    if (inicio === objetivo) return [];
+
+    // Búsqueda en anchura: el tablero 3x3 tiene un espacio de estados pequeño.
+    const cola = [S.arr.slice()];
+    let cabeza = 0;
+    const visitados = new Map([[inicio, null]]);
+    let encontrado = false;
+
+    while (cabeza < cola.length && !encontrado) {
+      const estado = cola[cabeza++];
+      const clave = estado.join(",");
+      const hueco = estado.indexOf(HUECO);
+      for (const desde of vecinos(hueco)) {
+        const siguiente = estado.slice();
+        const pieza = siguiente[desde];
+        [siguiente[hueco], siguiente[desde]] = [siguiente[desde], siguiente[hueco]];
+        const sigClave = siguiente.join(",");
+        if (visitados.has(sigClave)) continue;
+        visitados.set(sigClave, { anterior: clave, pieza });
+        if (sigClave === objetivo) { encontrado = true; break; }
+        cola.push(siguiente);
+      }
+    }
+
+    if (!visitados.has(objetivo)) return [];
+    const movimientos = [];
+    let actual = objetivo;
+    while (actual !== inicio) {
+      const paso = visitados.get(actual);
+      movimientos.push(paso.pieza);
+      actual = paso.anterior;
+    }
+    movimientos.reverse();
+    return movimientos.slice(0, 2);
+  }
+
+  function pedirPista() {
+    if (!todoDesbloqueado() || resuelto()) return;
+    el.tablero.querySelectorAll(".pista-primera, .pista-segunda").forEach((c) =>
+      c.classList.remove("pista-primera", "pista-segunda"));
+    const movimientos = calcularDosMovimientos();
+    if (!movimientos.length) return;
+    const primera = S.arr.indexOf(movimientos[0]);
+    const segunda = movimientos.length > 1 ? S.arr.indexOf(movimientos[1]) : -1;
+    const c1 = el.tablero.querySelector(`.celda[data-i="${primera}"]`);
+    const c2 = segunda >= 0 ? el.tablero.querySelector(`.celda[data-i="${segunda}"]`) : null;
+    if (c1) c1.classList.add("pista-primera");
+    if (c2 && c2 !== c1) c2.classList.add("pista-segunda");
+  }
+  el.pista.addEventListener("click", pedirPista);
+
   /* ---------- Mover piezas hacia el hueco ---------- */
   function mover(i) {
+    el.tablero.querySelectorAll(".pista-primera, .pista-segunda").forEach((c) =>
+      c.classList.remove("pista-primera", "pista-segunda"));
     const hueco = S.arr.indexOf(HUECO);
     if (!adyacentes(i, hueco)) return;
     [S.arr[i], S.arr[hueco]] = [S.arr[hueco], S.arr[i]];

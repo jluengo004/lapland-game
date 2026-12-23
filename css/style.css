@@ -107,6 +107,41 @@ body {
 .tablero.ordenando .celda.movible:focus-visible { outline: 3px solid var(--acento); }
 .tablero.ordenando .celda:not(.movible):not(.hueco) { opacity: .92; }
 .celda.destino { border-color: var(--ok); background: rgba(62,207,142,.12); }
+/* Pistas: verde claro para el primer movimiento y verde oscuro para el segundo. */
+.celda.pista-primera::after,
+.celda.pista-segunda::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 5px solid;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 999px;
+  animation: pulso-pista 1.15s ease-in-out infinite alternate;
+}
+.celda.pista-primera::after {
+  border-color: #54e69a;
+  box-shadow: inset 0 0 0 999px rgba(48, 210, 125, .38), 0 0 18px rgba(48, 210, 125, .75);
+}
+.celda.pista-segunda::after {
+  border-color: #16834d;
+  box-shadow: inset 0 0 0 999px rgba(13, 105, 59, .58), 0 0 18px rgba(13, 105, 59, .8);
+}
+@keyframes pulso-pista { from { opacity: .72; } to { opacity: 1; } }
+.btn-pista {
+  border: 1px solid rgba(62,207,142,.65);
+  border-radius: 999px;
+  padding: 10px 20px;
+  color: var(--texto);
+  background: rgba(48,210,125,.13);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+.btn-pista:hover { background: rgba(48,210,125,.24); transform: translateY(-1px); }
+.btn-pista:focus-visible { outline: 3px solid #54e69a; outline-offset: 3px; }
+.btn-pista[hidden] { display: none; }
 .celda.arrastrando { opacity: .35; }
 .celda.rechazo { animation: rechazo .3s ease; }
 @keyframes rechazo {

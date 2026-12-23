@@ -50,7 +50,7 @@ window.PUZZLE_CONFIG = {
     titulo: "¡¡Bienvenida al puzzle viajero!!",
     parrafos: [
       "Responde correctamente 8 preguntas para desbloquear las piezas del puzzle. Una vez desbloqueadas, cuadra el puzzle dejando la pieza vacía en el centro.",
-      "¡Esto completará el puzzle y obtendrás tu <b>premio!</b>",
+      "¡Esto completará el puzzle y obtendrás tu premio!",
     ],
     recomendacion: "Recomendación: Conecta el móvil a la tele para poder ver el juego en grande",
     boton: "Continuar",
