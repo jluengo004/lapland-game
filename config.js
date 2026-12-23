@@ -82,7 +82,7 @@ window.PUZZLE_CONFIG = {
     pregunta: "PREGUNTA FINAL: ¿Querrás hacer otro viaje conmigo mientras recordamos los anteriores?",
       media: { tipo: "imagen", src: "assets/media/final.jpg" },
     respuestas: ["Sí", "Já", "'Ae'", "Joo"],
-    correcta: [1,2,3,4],
+    correcta: [0,1,2,3],
   },
 
   // ---- Banco de 9 preguntas normales (EJEMPLOS: sustitúyelos por las tuyas) ----
